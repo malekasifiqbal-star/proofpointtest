@@ -1,0 +1,86 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'jacoco'
+}
+
+group = 'com.proofpoint'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Test dependencies
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+    testImplementation 'org.mockito:mockito-core:5.1.1'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.1.1'
+}
+
+application {
+    mainClass = 'com.proofpoint.filesystem.Main'
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+// Task to run the comprehensive demo
+task runDemo(type: JavaExec) {
+    group = 'application'
+    description = 'Run the comprehensive file system demo'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.proofpoint.filesystem.ComprehensiveDemo'
+}
+
+// JaCoCo Code Coverage Configuration
+jacoco {
+    toolVersion = "0.8.8"
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    
+    finalizedBy jacocoTestCoverageVerification
+}
+
+jacocoTestCoverageVerification {
+    dependsOn jacocoTestReport
+    violationRules {
+        rule {
+            limit {
+                minimum = 0.60 // 60% minimum overall coverage
+            }
+        }
+        rule {
+            enabled = true
+            element = 'CLASS'
+            includes = ['com.proofpoint.filesystem.core.*', 'com.proofpoint.filesystem.entities.*']
+            excludes = ['com.proofpoint.filesystem.Main', 'com.proofpoint.filesystem.*Demo*']
+            
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.70 // 70% line coverage for core classes
+            }
+        }
+    }
+}
+
+// Make test run coverage by default
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
